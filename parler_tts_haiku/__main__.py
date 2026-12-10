@@ -99,14 +99,17 @@ def expected_steps(text: str) -> int:
     return max(60, min(MAX_LENGTH, int(len(text) / 14.0 * FRAME_RATE) + 9))
 
 
+def _size(count: int) -> str:
+    return f'{count / 1e9:.2f} GB' if count >= 1e9 else f'{count / 1e6:.0f} MB'
+
+
 def _load(rid: str):
     global _model
     if _model is not None:
         return _model
     folder = engine.model_dir()
     if not engine.weights_present(folder):
-        total_gb = engine.missing_bytes(folder) / 1e9
-        emit_progress(rid, 0.0, f'Downloading Indic Parler-TTS ({total_gb:.1f} GB, once)...')
+        emit_progress(rid, 0.0, f'Downloading Indic Parler-TTS ({_size(engine.missing_bytes(folder))}, once)...')
         last = [0.0]
 
         def on_progress(done: int, total: int) -> None:
@@ -114,7 +117,7 @@ def _load(rid: str):
             if now - last[0] >= 1.0 or done == total:
                 last[0] = now
                 emit_progress(rid, 0.3 * done / max(total, 1),
-                              f'Downloading Indic Parler-TTS: {done / 1e9:.2f} of {total / 1e9:.2f} GB')
+                              f'Downloading Indic Parler-TTS: {_size(done)} of {_size(total)}')
 
         engine.ensure_weights(folder, on_progress, lambda: _is_cancelled(rid))
     emit_progress(rid, 0.3, 'Loading Indic Parler-TTS...')

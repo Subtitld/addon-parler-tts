@@ -13,11 +13,15 @@ cache on the first line.
 
 from __future__ import annotations
 
+import os
+
 ENV_PREFIX = 'PARLER_TTS'
 
 # Which export: '' is float32 (4.7 GB, the reference), '_fp16' half the
 # download with float32 inputs and outputs.
-PRECISION = ''
+PRECISION = os.environ.get('PARLER_TTS_PRECISION', '')
+if PRECISION not in ('', '_fp16'):
+    PRECISION = ''
 
 INDIC_REPO = 'naklitechie/indic-parler-tts-ONNX'
 INDIC_REVISION = 'd4598da15f7085dc41f697e26e2bc6e944bb1a22'

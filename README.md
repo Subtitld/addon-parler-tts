@@ -34,6 +34,36 @@ Parler is description-driven only.
 English only. Multilingual variants are planned upstream but not yet
 released as Apache-2.0 weights.
 
+## On Haiku: Indic Parler-TTS
+
+Haiku has no PyTorch, so the Haiku zip is a different build of the add-on,
+`parler_tts_haiku/`: [Indic Parler-TTS](https://huggingface.co/ai4bharat/indic-parler-tts)
+(AI4Bharat's fine-tune of Parler-TTS, Apache-2.0) on ONNX Runtime, on the
+CPU, with only numpy, onnxruntime and tokenizers (Haiku packages, the last
+two from hpkg.subtitld.org).
+
+- English and 22 languages of India: Assamese, Bengali, Bodo,
+  Chhattisgarhi, Dogri, Gujarati, Hindi, Kannada, Konkani, Maithili,
+  Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali,
+  Sindhi, Tamil, Telugu and Urdu.
+- 69 named speakers (voice ids `indic-<name>`), two recommended per
+  language, plus a female and a male voice for the five languages without
+  named speakers. The description is still written in English.
+- The model is the ONNX export
+  [naklitechie/indic-parler-tts-ONNX](https://huggingface.co/naklitechie/indic-parler-tts-ONNX)
+  (float32, 4.7 GB), with the DAC 44.1 kHz decoder from
+  [onnx-community/dac_44khz-ONNX](https://huggingface.co/onnx-community/dac_44khz-ONNX)
+  (MIT) and Flan-T5's tokenizer for the description, all pinned and
+  checked by sha256, downloaded on the first line. About 5 GB of memory
+  while it speaks.
+- `generate.py` ports upstream's `generate()`: the codebook delay pattern,
+  top-k 50 sampling at temperature 1, the KV cache across steps.
+
+`python tools/build_haiku.py` builds the zip anywhere (the release workflow
+does), with the Haiku voices put into its `manifest.json`.
+`tests/test_haiku.py` runs without the model, or speaks a line with
+`PARLER_TTS_MODEL_DIR` set to a folder of the model's files.
+
 ## Building
 
 ```bash
