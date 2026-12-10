@@ -175,8 +175,67 @@ jobs:
             ${{ steps.pack.outputs.zip_path }}
             ${{ steps.pack.outputs.zip_path }}.sha256
 
+  build-haiku:
+    name: Build haiku-x86_64
+    runs-on: ubuntu-latest
+    # Not frozen, no PyTorch: on Haiku the add-on is parler_tts_haiku (Indic
+    # Parler-TTS on ONNX Runtime), run on HaikuPorts' Python with numpy, ONNX
+    # Runtime and tokenizers from the Haiku packages manifest.json lists. It is
+    # pure Python, so the zip builds here (tools/build_haiku.py); it is tested
+    # on Haiku, on the build VM, before a release.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test the Haiku package (no model)
+        shell: bash
+        run: |
+          python -m pip install --quiet numpy onnxruntime tokenizers pytest
+          python -m pytest -q tests/test_haiku.py
+
+      - name: Build the Haiku zip
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=$(python tools/build_haiku.py)
+          name=$(basename "$archive")
+          python - "$name" <<'PY'
+          import json, sys, zipfile
+          zf = zipfile.ZipFile(sys.argv[1])
+          names = set(zf.namelist())
+          manifest = json.loads(zf.read('manifest.json'))
+          problems = []
+          if not zf.getinfo(manifest['executable']).external_attr >> 16 & 0o111:
+              problems.append('launcher is not executable')
+          for required in ('LICENSE', 'README.md', 'bin/boot.py', 'bin/app/parler_tts_haiku/__main__.py'):
+              if required not in names:
+                  problems.append(f'missing {required}')
+          if not manifest['voices'][0]['id'].startswith('indic-'):
+              problems.append('manifest lacks the Haiku voices')
+          if problems:
+              sys.exit('FATAL: ' + '; '.join(problems))
+          print(f'{sys.argv[1]}: {len(names)} entries, {len(manifest["voices"])} voices')
+          PY
+          sha256sum "$name" > "$name.sha256"
+          cat "$name.sha256"
+          echo "zip=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip-haiku-x86_64
+          path: |
+            ${{ steps.pack.outputs.zip }}
+            ${{ steps.pack.outputs.zip }}.sha256
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, build-haiku]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
