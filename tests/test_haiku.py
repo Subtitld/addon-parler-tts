@@ -141,3 +141,13 @@ def test_speaks(tmp_path):
     with wave.open(str(out)) as w:
         assert w.getframerate() == 44100
         assert 0.5 < w.getnframes() / 44100 < 10
+
+
+def test_genders_cover_the_named_speakers():
+    names = {n for _l, names, _r in voices.SPEAKERS.values() for n in names}
+    assert set(voices.GENDER) <= names
+    assert names - set(voices.GENDER) == {'Kiran'}
+    labels = {v['id']: v['display_name'] for v in voices.voices()}
+    assert labels['indic-thoma'] == 'Thoma, male (English, recommended)'
+    assert labels['indic-mary'] == 'Mary, female (English, recommended)'
+    assert voices.description_for('indic-mary').startswith('Mary speaks')

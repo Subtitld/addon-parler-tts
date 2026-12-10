@@ -45,9 +45,25 @@ UNNAMED: dict[str, str] = {
     'kok': 'Konkani', 'mai': 'Maithili', 'sat': 'Santali', 'sd': 'Sindhi', 'ur': 'Urdu',
 }
 
-# Filled in from listening to each speaker (tools/voice_genders.py); a name
-# missing here is shown without one.
-GENDER: dict[str, str] = {}
+# From each speaker's median pitch over two lines (2026-12-10; under ~165 Hz
+# male), the name deciding where the two lines disagreed. Kiran's lines and
+# name are both ambiguous, so Kiran is shown without one.
+GENDER: dict[str, str] = {
+    'Sita': 'female', 'Poonam': 'female', 'Aditi': 'female', 'Rashmi': 'female', 'Riya': 'female',
+    'Maya': 'female', 'Kalpana': 'female', 'Champa': 'female', 'Mary': 'female', 'Swapna': 'female',
+    'Meera': 'female', 'Sneha': 'female', 'Tisha': 'female', 'Thoiba': 'female', 'Priya': 'female',
+    'Gauri': 'female', 'Nisha': 'female', 'Kavya': 'female', 'Neha': 'female', 'Divya': 'female',
+    'Rani': 'female', 'Anu': 'female', 'Vidya': 'female', 'Anjali': 'female', 'Anju': 'female',
+    'Laishram': 'female', 'Sunita': 'female', 'Radha': 'female', 'Isha': 'female', 'Amrita': 'female',
+    'Debjani': 'female', 'Divjot': 'female', 'Kavitha': 'female', 'Jaya': 'female', 'Lalitha': 'female',
+    'Amit': 'male', 'Rakesh': 'male', 'Arjun': 'male', 'Tapan': 'male', 'Arnav': 'male',
+    'Bikram': 'male', 'Bhanu': 'male', 'Karan': 'male', 'Thoma': 'male', 'Dinesh': 'male',
+    'Jatin': 'male', 'Aakash': 'male', 'Kabir': 'male', 'Chingkhei': 'male', 'Tarun': 'male',
+    'Raghav': 'male', 'Ravi': 'male', 'Vikas': 'male', 'Yash': 'male', 'Rohit': 'male',
+    'Aman': 'male', 'Suresh': 'male', 'Chetan': 'male', 'Harish': 'male', 'Ranjit': 'male',
+    'Sanjay': 'male', 'Nikhil': 'male', 'Varun': 'male', 'Manas': 'male', 'Gurpreet': 'male',
+    'Aryan': 'male', 'Prakash': 'male',
+}
 
 DESCRIPTION = ('{speaker} speaks at a moderate pace with a clear, close-sounding recording '
                'and no background noise.')
